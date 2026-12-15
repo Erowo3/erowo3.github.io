@@ -1,15 +1,15 @@
 const CONFIG = {
   // === PROFILE ===
-  siteTitle: "Erowo // Night City",
+  siteTitle: "Erowo",
   name: "Erowo",
   handle: "@erowo",
   avatar: "assets/avatar.jpg",
 
   // === CLICK TO VIEW SCREEN ===
   entry: {
+    buttonText: "CLICK TO VIEW",
     quote: "Never fade away.",
-    author: "JOHNNY SILVERHAND",
-    buttonText: "[ CLICK TO VIEW ]"
+    author: ""
   },
 
   // === STARTING MODE ("edgerunners" or "cyberpunk2077") ===
