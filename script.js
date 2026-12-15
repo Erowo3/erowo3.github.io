@@ -49,6 +49,73 @@ document.addEventListener("DOMContentLoaded", () => {
   let lastVolume = 0.45;
   let currentAccent = "#fcee0a";
 
+  // === BUILD THIN PROGRESS BAR & TIME INSIDE EXISTING MUSIC BAR ===
+  const musicBar = document.getElementById("musicBar");
+  const eqBtn = document.createElement("button");
+  eqBtn.type = "button";
+  eqBtn.className = "eq-btn";
+  eqBtn.title = "Play / Pause (Space)";
+  eqBtn.setAttribute("aria-label", "Play or Pause");
+  eqBars.parentNode.insertBefore(eqBtn, eqBars);
+  eqBtn.appendChild(eqBars);
+
+  const trackTime = document.createElement("span");
+  trackTime.className = "track-time";
+  trackTime.textContent = "0:00 / 0:00";
+  musicBar.appendChild(trackTime);
+
+  const progressTrack = document.createElement("div");
+  progressTrack.className = "progress-track";
+  progressTrack.title = "Seek";
+  const progressFill = document.createElement("div");
+  progressFill.className = "progress-fill";
+  progressTrack.appendChild(progressFill);
+  musicBar.appendChild(progressTrack);
+
+  function formatTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s < 10 ? "0" : ""}${s}`;
+  }
+
+  function updateProgressUI() {
+    const dur = bgAudio.duration;
+    const cur = bgAudio.currentTime || 0;
+    if (Number.isFinite(dur) && dur > 0) {
+      const pct = Math.max(0, Math.min(100, (cur / dur) * 100));
+      root.style.setProperty("--progress", `${pct.toFixed(2)}%`);
+      trackTime.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+    } else {
+      root.style.setProperty("--progress", "0%");
+      trackTime.textContent = `${formatTime(cur)} / 0:00`;
+    }
+  }
+
+  function togglePlayPause() {
+    if (!hasEntered || !bgAudio.src) return;
+    if (bgAudio.paused) {
+      bgAudio.play().catch(() => {});
+    } else {
+      bgAudio.pause();
+    }
+  }
+
+  eqBtn.addEventListener("click", togglePlayPause);
+
+  progressTrack.addEventListener("click", (e) => {
+    const dur = bgAudio.duration;
+    if (!Number.isFinite(dur) || dur <= 0) return;
+    const rect = progressTrack.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    bgAudio.currentTime = ratio * dur;
+    updateProgressUI();
+  });
+
+  bgAudio.addEventListener("timeupdate", updateProgressUI);
+  bgAudio.addEventListener("loadedmetadata", updateProgressUI);
+  bgAudio.addEventListener("durationchange", updateProgressUI);
+
   // === FX STATE ===
   const fxState = {
     sandevistan: true,
@@ -181,6 +248,8 @@ document.addEventListener("DOMContentLoaded", () => {
     bgAudio.src = src;
     bgAudio.volume = currentVolume;
     bgAudio.muted = isMuted;
+    root.style.setProperty("--progress", "0%");
+    trackTime.textContent = "0:00 / 0:00";
     bgAudio.load();
 
     if (hasEntered) {
@@ -213,7 +282,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateAudioVisuals();
   });
 
-  muteBtn.addEventListener("click", () => {
+  function toggleMute() {
     if (isMuted || currentVolume === 0) {
       isMuted = false;
       currentVolume = lastVolume > 0 ? lastVolume : 0.45;
@@ -228,7 +297,9 @@ document.addEventListener("DOMContentLoaded", () => {
       bgAudio.play().catch(() => {});
     }
     updateAudioVisuals();
-  });
+  }
+
+  muteBtn.addEventListener("click", toggleMute);
 
   // === FX CANVAS STATE & HELPERS ===
   const fxCanvas = document.getElementById("fxCanvas");
@@ -238,7 +309,6 @@ document.addEventListener("DOMContentLoaded", () => {
   let lastMouseX = null;
   let lastMouseY = null;
 
-  // Exact 20x20 polygons matching the Native SVG cursors (hotspot 1,1)
   const EDGERUNNERS_POLY = [
     [1, 1], [15, 8.5], [9.2, 10.2], [12.2, 16.2], [10, 17.2], [7, 11.2], [3.5, 15]
   ];
@@ -246,8 +316,6 @@ document.addEventListener("DOMContentLoaded", () => {
     [1, 1], [16, 7.5], [9.5, 9.5], [7.5, 16]
   ];
 
-  // Edgerunners: Neon Yellow -> Green -> Cyan -> Indigo
-  // Cyberpunk 2077: Strictly Red -> Orange -> Dark Crimson -> Black
   const SANDEVISTAN_PALETTES = {
     edgerunners: [
       [252, 238, 10],
@@ -270,7 +338,7 @@ document.addEventListener("DOMContentLoaded", () => {
     lastMouseY = null;
   }
 
-  // === MODE SWITCHER (INSTANTLY RESETS PREVIOUS MODE FX) ===
+  // === MODE SWITCHER ===
   function applyMode(key, animateText = false) {
     const mode = CONFIG.modes[key];
     if (!mode) return;
@@ -283,7 +351,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.classList.remove("mode-edgerunners", "mode-cyberpunk2077");
     document.body.classList.add(`mode-${key}`);
 
-    // Prevent any previous mode colors from bleeding over
     clearFxTrail();
 
     modeLabel.textContent = mode.label;
@@ -306,13 +373,15 @@ document.addEventListener("DOMContentLoaded", () => {
     playTrack(mode.music);
   }
 
-  modeToggleBtn.addEventListener("click", () => {
+  function cycleMode() {
     const idx = modeKeys.indexOf(currentModeKey);
     const nextKey = modeKeys[(idx + 1) % modeKeys.length];
     applyMode(nextKey, true);
-  });
+  }
 
-  // === ENTRY SCREEN (Click Anywhere or Enter/Space) ===
+  modeToggleBtn.addEventListener("click", cycleMode);
+
+  // === ENTRY SCREEN & KEYBOARD SHORTCUTS ===
   function enterSite() {
     if (hasEntered) return;
     hasEntered = true;
@@ -331,10 +400,28 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   entryScreen.addEventListener("click", enterSite);
+
   window.addEventListener("keydown", (e) => {
-    if (!hasEntered && (e.key === "Enter" || e.key === " ")) {
+    const tag = e.target?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || e.target?.isContentEditable) return;
+
+    if (!hasEntered) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        enterSite();
+      }
+      return;
+    }
+
+    if (e.code === "Space") {
       e.preventDefault();
-      enterSite();
+      togglePlayPause();
+    } else if (e.key === "m" || e.key === "M") {
+      e.preventDefault();
+      toggleMute();
+    } else if (e.key === "t" || e.key === "T") {
+      e.preventDefault();
+      cycleMode();
     }
   });
 
@@ -499,7 +586,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const dy = e.clientY - lastMouseY;
       const dist = Math.hypot(dx, dy);
 
-      // Clean spacing so ghosts never pile up heavily
       if (dist >= 22) {
         const prev = ghosts[ghosts.length - 1];
         const baseFadeStart = now + 90;
@@ -537,7 +623,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function drawCursorPolygon(ctx, poly, x, y) {
     ctx.save();
-    // Exact 20x20 cursor size, positioned 3px below cursor tip
     ctx.translate(x - 1, y - 1 + 3);
     ctx.beginPath();
     ctx.moveTo(poly[0][0], poly[0][1]);
@@ -553,7 +638,6 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderFx(now) {
     fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-    // Draw Sandevistan ghosts fading out one by one from the back
     const total = ghosts.length;
     for (let i = 0; i < ghosts.length; i++) {
       const g = ghosts[i];
@@ -586,7 +670,6 @@ document.addEventListener("DOMContentLoaded", () => {
       fxCtx.restore();
     }
 
-    // Draw Clean Single-Ring Click Ripples
     for (let i = 0; i < ripples.length; i++) {
       const r = ripples[i];
       const progress = (now - r.born) / r.life;
