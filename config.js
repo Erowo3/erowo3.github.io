@@ -24,7 +24,7 @@ const CONFIG = {
       statusLabel: "CURRENT MOOD // 2076",
       quote: "I'll take you to the moon. That's a promise.",
       background: "assets/David-Lucy-Moon.mp4",
-      music: "assets/Cyberpunk Edgerunners “I Really Want to Stay At Your House” by Rosa Walton Music Video.mp3",
+      music: "assets/edgerunners.mp3",
       trackTitle: "I Really Want to Stay at Your House",
       trackArtist: "Rosa Walton & Hallie Coggins"
     },
