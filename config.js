@@ -1,9 +1,9 @@
 const CONFIG = {
   // === PROFILE ===
-  siteTitle: "Arrow // Night City",
-  name: "Arrow",
-  handle: "@arrow",
-  avatar: "assets/avatar.jpg", // Profile picture inside assets folder
+  siteTitle: "Erowo // Night City",
+  name: "Erowo",
+  handle: "@erowo",
+  avatar: "assets/avatar.jpg",
 
   // === CLICK TO VIEW SCREEN ===
   entry: {
@@ -15,7 +15,7 @@ const CONFIG = {
   // === STARTING MODE ("edgerunners" or "cyberpunk2077") ===
   defaultMode: "edgerunners",
 
-  // === MODES (Switching changes theme color, quote, background & track) ===
+  // === MODES ===
   modes: {
     edgerunners: {
       label: "EDGERUNNERS",
@@ -23,7 +23,7 @@ const CONFIG = {
       accentGlow: "rgba(252, 238, 10, 0.35)",
       statusLabel: "CURRENT MOOD // 2076",
       quote: "I'll take you to the moon. That's a promise.",
-      background: "assets/edgerunners.jpg", // Supports .jpg, .png, .webp, .gif, .mp4
+      background: "assets/edgerunners.jpg",
       music: "assets/edgerunners.mp3",
       trackTitle: "I Really Want to Stay at Your House",
       trackArtist: "Rosa Walton & Hallie Coggins"
@@ -34,14 +34,14 @@ const CONFIG = {
       accentGlow: "rgba(255, 42, 75, 0.35)",
       statusLabel: "CURRENT MOOD // 2077",
       quote: "Wake the fuck up, Samurai. We have a city to burn.",
-      background: "assets/2077.jpg", // Supports .jpg, .png, .webp, .gif, .mp4
+      background: "assets/2077.jpg",
       music: "assets/2077.mp3",
       trackTitle: "Never Fade Away",
       trackArtist: "SAMURAI"
     }
   },
 
-  // === SOCIAL LINKS (Leave url "" to hide an icon) ===
+  // === SOCIAL LINKS (Gizlemek istediğinin url kısmını "" bırak) ===
   socials: [
     { name: "GitHub", icon: "github", url: "https://github.com/erowo3" },
     { name: "Instagram", icon: "instagram", url: "https://instagram.com/" },
