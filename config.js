@@ -3,7 +3,7 @@ const CONFIG = {
   siteTitle: "Erowo",
   name: "Erowo",
   handle: "@erowo",
-  avatar: "assets/avatar.jpg",
+  avatar: "assets/Omi.gif",
 
   // === CLICK TO VIEW SCREEN ===
   entry: {
@@ -23,8 +23,8 @@ const CONFIG = {
       accentGlow: "rgba(252, 238, 10, 0.35)",
       statusLabel: "CURRENT MOOD // 2076",
       quote: "I'll take you to the moon. That's a promise.",
-      background: "assets/edgerunners.jpg",
-      music: "assets/edgerunners.mp3",
+      background: "assets/David-Lucy-Moon.mp4",
+      music: "assets/Cyberpunk Edgerunners “I Really Want to Stay At Your House” by Rosa Walton Music Video.mp3",
       trackTitle: "I Really Want to Stay at Your House",
       trackArtist: "Rosa Walton & Hallie Coggins"
     },
@@ -34,10 +34,10 @@ const CONFIG = {
       accentGlow: "rgba(255, 42, 75, 0.35)",
       statusLabel: "CURRENT MOOD // 2077",
       quote: "Wake the fuck up, Samurai. We have a city to burn.",
-      background: "assets/2077.jpg",
-      music: "assets/2077.mp3",
-      trackTitle: "Never Fade Away",
-      trackArtist: "SAMURAI"
+      background: "assets/Night-city.mp4",
+      music: "assets/Cyberpunk 2077 — The Ballad of Buck Ravers by SAMURAI (Refused).mp3",
+      trackTitle: "The Ballad of Buck Ravers",
+      trackArtist: "SAMURAI (Refused)"
     }
   },
 
