@@ -56,13 +56,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // === INIT PROFILE DATA ===
   document.title = CONFIG.siteTitle || CONFIG.name;
-  entryQuote.textContent = `"${CONFIG.entry.quote}"`;
-  entryAuthor.textContent = `— ${CONFIG.entry.author}`;
-  entryBtn.textContent = CONFIG.entry.buttonText || "[ CLICK TO VIEW ]";
+  entryBtn.textContent = CONFIG.entry.buttonText || "CLICK TO VIEW";
+
+  if (CONFIG.entry.quote) {
+    entryQuote.textContent = `"${CONFIG.entry.quote}"`;
+  } else {
+    entryQuote.classList.add("hidden");
+  }
+
+  if (CONFIG.entry.author) {
+    entryAuthor.textContent = `— ${CONFIG.entry.author}`;
+  } else {
+    entryAuthor.classList.add("hidden");
+  }
 
   profileName.textContent = CONFIG.name;
   profileHandle.textContent = CONFIG.handle;
-  avatarFallback.textContent = (CONFIG.name || "A").charAt(0).toUpperCase();
+  avatarFallback.textContent = (CONFIG.name || "E").charAt(0).toUpperCase();
 
   if (CONFIG.avatar) {
     avatarImg.src = CONFIG.avatar;
@@ -207,7 +217,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateAudioVisuals();
   });
 
-  // === ENTRY SCREEN ===
+  // === ENTRY SCREEN (Click Anywhere or Enter/Space) ===
   function enterSite() {
     if (hasEntered) return;
     hasEntered = true;
@@ -227,14 +237,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  entryBtn.addEventListener("click", enterSite);
-  entryScreen.addEventListener("click", (e) => {
-    if (e.target === entryScreen) enterSite();
+  entryScreen.addEventListener("click", enterSite);
+  window.addEventListener("keydown", (e) => {
+    if (!hasEntered && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      enterSite();
+    }
   });
 
   // === VISITOR COUNTER ===
   async function loadVisitorCounter() {
-    const ns = encodeURIComponent(CONFIG.counterNamespace || "arrow-site");
+    const ns = encodeURIComponent(CONFIG.counterNamespace || "erowo3-github-io");
     const key = encodeURIComponent(CONFIG.counterKey || "visits");
     const localKey = `vc_${ns}_${key}`;
 
@@ -354,24 +367,4 @@ document.addEventListener("DOMContentLoaded", () => {
   eqBars.classList.add("paused");
   applyMode(currentModeKey, false);
   loadVisitorCounter();
-});
-
-// Ekranın herhangi bir yerine tıklayınca veya Enter/Space basınca giriş yap
-document.addEventListener("DOMContentLoaded", () => {
-  const screen = document.getElementById("entryScreen");
-  const btn = document.getElementById("entryBtn");
-  if (!screen || !btn) return;
-
-  screen.addEventListener("click", (e) => {
-    if (!e.target.closest("#entryBtn")) {
-      btn.click();
-    }
-  });
-
-  window.addEventListener("keydown", (e) => {
-    if (!screen.classList.contains("dismissed") && (e.key === "Enter" || e.key === " ")) {
-      e.preventDefault();
-      btn.click();
-    }
-  });
 });
