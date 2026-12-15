@@ -635,3 +635,18 @@ body.custom-cursor .cursor-ring {
     font-size: 1.45rem;
   }
 }
+
+/* === FROSTED GLASS PROFILE CARD === */
+:root {
+  --card-bg: rgba(10, 10, 14, 0.45);
+  --card-border: rgba(255, 255, 255, 0.12);
+}
+
+.profile-card {
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+}
+
+.music-bar {
+  background: rgba(0, 0, 0, 0.22);
+}
