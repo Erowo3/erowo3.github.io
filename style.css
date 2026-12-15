@@ -11,6 +11,7 @@
   --px: 0px;
   --py: 0px;
   --vol: 45%;
+  --progress: 0%;
 }
 
 *,
@@ -48,6 +49,8 @@ body.fx-cursor-on.mode-edgerunners a,
 body.fx-cursor-on.mode-edgerunners button,
 body.fx-cursor-on.mode-edgerunners input[type="range"],
 body.fx-cursor-on.mode-edgerunners .entry-screen,
+body.fx-cursor-on.mode-edgerunners .eq-btn,
+body.fx-cursor-on.mode-edgerunners .progress-track,
 body.fx-cursor-on.mode-edgerunners a *,
 body.fx-cursor-on.mode-edgerunners button * {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpolygon points='1,1 15,8.5 9.2,10.2 12.2,16.2 10,17.2 7,11.2 3.5,15' fill='%2300f0ff' stroke='%23050507' stroke-width='1.2' stroke-linejoin='miter'/%3E%3Cpolygon points='3.5,3.5 11.8,8 8,9.2 5.2,12' fill='%23fcee0a'/%3E%3C/svg%3E") 1 1, pointer;
@@ -63,6 +66,8 @@ body.fx-cursor-on.mode-cyberpunk2077 a,
 body.fx-cursor-on.mode-cyberpunk2077 button,
 body.fx-cursor-on.mode-cyberpunk2077 input[type="range"],
 body.fx-cursor-on.mode-cyberpunk2077 .entry-screen,
+body.fx-cursor-on.mode-cyberpunk2077 .eq-btn,
+body.fx-cursor-on.mode-cyberpunk2077 .progress-track,
 body.fx-cursor-on.mode-cyberpunk2077 a *,
 body.fx-cursor-on.mode-cyberpunk2077 button * {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpolygon points='1,1 16,7.5 9.5,9.5 7.5,16' fill='%23ff6a00' stroke='%23050505' stroke-width='1.2' stroke-linejoin='miter'/%3E%3Cpolygon points='3.8,3.8 12,7.3 8.4,8.4 7.3,12' fill='%23ff2442'/%3E%3C/svg%3E") 1 1, pointer;
@@ -156,7 +161,6 @@ body.fx-cursor-on.mode-cyberpunk2077 button * {
   justify-content: center;
   padding: 24px;
   background: #000000;
-  cursor: pointer;
   transition: opacity 0.55s ease, visibility 0.55s ease;
 }
 
@@ -607,16 +611,34 @@ body.fx-cursor-on.mode-cyberpunk2077 button * {
   transition: color 0.35s ease;
 }
 
-/* === MUSIC BAR === */
+/* === MUSIC BAR + THIN PROGRESS LINE === */
 .music-bar {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 13px;
+  padding: 10px 13px 12px;
   border-radius: 10px;
   border: 1px solid var(--card-border);
   background: rgba(0, 0, 0, 0.22);
   margin-bottom: 14px;
+}
+
+.eq-btn {
+  border: none;
+  background: transparent;
+  padding: 4px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.eq-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .eq-bars {
@@ -667,6 +689,7 @@ body.fx-cursor-on.mode-cyberpunk2077 button * {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  flex: 1;
 }
 
 .track-title {
@@ -685,6 +708,37 @@ body.fx-cursor-on.mode-cyberpunk2077 button * {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.track-time {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  transition: height 0.16s ease;
+}
+
+.music-bar:hover .progress-track {
+  height: 4px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: var(--progress);
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+  transition: width 0.1s linear, background 0.35s ease;
 }
 
 /* === FOOTER / VISITOR COUNTER === */
