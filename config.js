@@ -52,12 +52,12 @@ const CONFIG = {
   // === PROJECTS ===
   projects: [
     {
-      title: "Project 01",
+      title: "UpComing!",
       tag: "OPEN →",
       url: "https://github.com/erowo3"
     },
     {
-      title: "Project 02",
+      title: "UpComing!",
       tag: "OPEN →",
       url: "https://github.com/erowo3"
     }
