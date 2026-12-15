@@ -355,3 +355,23 @@ document.addEventListener("DOMContentLoaded", () => {
   applyMode(currentModeKey, false);
   loadVisitorCounter();
 });
+
+// Ekranın herhangi bir yerine tıklayınca veya Enter/Space basınca giriş yap
+document.addEventListener("DOMContentLoaded", () => {
+  const screen = document.getElementById("entryScreen");
+  const btn = document.getElementById("entryBtn");
+  if (!screen || !btn) return;
+
+  screen.addEventListener("click", (e) => {
+    if (!e.target.closest("#entryBtn")) {
+      btn.click();
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (!screen.classList.contains("dismissed") && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      btn.click();
+    }
+  });
+});
