@@ -2,14 +2,15 @@
   --accent: #fcee0a;
   --accent-glow: rgba(252, 238, 10, 0.35);
   --bg-dark: #070709;
-  --card-bg: rgba(10, 10, 14, 0.78);
-  --card-border: rgba(255, 255, 255, 0.08);
-  --surface: rgba(255, 255, 255, 0.035);
-  --surface-hover: rgba(255, 255, 255, 0.07);
+  --card-bg: rgba(10, 10, 14, 0.45);
+  --card-border: rgba(255, 255, 255, 0.12);
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-hover: rgba(255, 255, 255, 0.08);
   --text-main: #f3f4f6;
-  --text-muted: rgba(243, 244, 246, 0.56);
+  --text-muted: rgba(243, 244, 246, 0.58);
   --px: 0px;
   --py: 0px;
+  --vol: 45%;
 }
 
 *,
@@ -32,56 +33,49 @@ body {
   user-select: none;
 }
 
-body.custom-cursor,
-body.custom-cursor a,
-body.custom-cursor button,
-body.custom-cursor .entry-screen {
-  cursor: none;
-}
-
 .hidden {
   display: none !important;
 }
 
-/* === CUSTOM CURSOR === */
-.cursor-dot,
-.cursor-ring {
+/* === MODE-SPECIFIC NATIVE CURSORS (20x20 STANDARD SIZE, ZERO LATENCY) === */
+/* Edgerunners: Yellow & Cyan Cyber Arrow */
+body.fx-cursor-on.mode-edgerunners,
+body.fx-cursor-on.mode-edgerunners * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpolygon points='1,1 15,8.5 9.2,10.2 12.2,16.2 10,17.2 7,11.2 3.5,15' fill='%23fcee0a' stroke='%23050507' stroke-width='1.2' stroke-linejoin='miter'/%3E%3Cpolygon points='3.5,3.5 11.8,8 8,9.2 5.2,12' fill='%2300f0ff'/%3E%3C/svg%3E") 1 1, auto;
+}
+
+body.fx-cursor-on.mode-edgerunners a,
+body.fx-cursor-on.mode-edgerunners button,
+body.fx-cursor-on.mode-edgerunners input[type="range"],
+body.fx-cursor-on.mode-edgerunners .entry-screen,
+body.fx-cursor-on.mode-edgerunners a *,
+body.fx-cursor-on.mode-edgerunners button * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpolygon points='1,1 15,8.5 9.2,10.2 12.2,16.2 10,17.2 7,11.2 3.5,15' fill='%2300f0ff' stroke='%23050507' stroke-width='1.2' stroke-linejoin='miter'/%3E%3Cpolygon points='3.5,3.5 11.8,8 8,9.2 5.2,12' fill='%23fcee0a'/%3E%3C/svg%3E") 1 1, pointer;
+}
+
+/* Cyberpunk 2077: Strictly Crimson, Orange & Black Tactical Arrow */
+body.fx-cursor-on.mode-cyberpunk2077,
+body.fx-cursor-on.mode-cyberpunk2077 * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpolygon points='1,1 16,7.5 9.5,9.5 7.5,16' fill='%23ff2442' stroke='%23050505' stroke-width='1.2' stroke-linejoin='miter'/%3E%3Cpolygon points='3.8,3.8 12,7.3 8.4,8.4 7.3,12' fill='%230a0405'/%3E%3Cline x1='2.5' y1='2.5' x2='13.5' y2='7.2' stroke='%23ff6a00' stroke-width='1'/%3E%3C/svg%3E") 1 1, auto;
+}
+
+body.fx-cursor-on.mode-cyberpunk2077 a,
+body.fx-cursor-on.mode-cyberpunk2077 button,
+body.fx-cursor-on.mode-cyberpunk2077 input[type="range"],
+body.fx-cursor-on.mode-cyberpunk2077 .entry-screen,
+body.fx-cursor-on.mode-cyberpunk2077 a *,
+body.fx-cursor-on.mode-cyberpunk2077 button * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpolygon points='1,1 16,7.5 9.5,9.5 7.5,16' fill='%23ff6a00' stroke='%23050505' stroke-width='1.2' stroke-linejoin='miter'/%3E%3Cpolygon points='3.8,3.8 12,7.3 8.4,8.4 7.3,12' fill='%23ff2442'/%3E%3C/svg%3E") 1 1, pointer;
+}
+
+/* === FX OVERLAY CANVAS (SANDEVISTAN + CLICK RIPPLE) === */
+#fxCanvas {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  z-index: 9999;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-body.custom-cursor .cursor-dot,
-body.custom-cursor .cursor-ring {
-  opacity: 1;
-}
-
-.cursor-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #ffffff;
-  transform: translate(-50%, -50%);
-  transition: background 0.35s ease;
-}
-
-.cursor-ring {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  transform: translate(-50%, -50%);
-  transition: width 0.2s ease, height 0.2s ease, border-color 0.3s ease;
-}
-
-.cursor-ring.hovering {
-  width: 40px;
-  height: 40px;
-  border-color: var(--accent);
+  z-index: 9998;
 }
 
 /* === BACKGROUND LAYER === */
@@ -102,7 +96,7 @@ body.custom-cursor .cursor-ring {
   opacity: 0;
   transform: translate3d(var(--px), var(--py), 0) scale(1.03);
   transition: opacity 0.7s ease, transform 0.25s ease-out;
-  filter: brightness(0.72) contrast(1.06) saturate(1.08);
+  filter: brightness(0.74) contrast(1.06) saturate(1.08);
 }
 
 .bg-media.active {
@@ -133,8 +127,8 @@ body.custom-cursor .cursor-ring {
   inset: 0;
   z-index: 2;
   background:
-    radial-gradient(circle at 50% 50%, rgba(5, 5, 8, 0.15) 0%, rgba(4, 4, 7, 0.82) 100%),
-    linear-gradient(180deg, rgba(5, 5, 8, 0.35) 0%, rgba(5, 5, 8, 0.65) 100%);
+    radial-gradient(circle at 50% 50%, rgba(5, 5, 8, 0.14) 0%, rgba(4, 4, 7, 0.8) 100%),
+    linear-gradient(180deg, rgba(5, 5, 8, 0.32) 0%, rgba(5, 5, 8, 0.62) 100%);
   pointer-events: none;
 }
 
@@ -216,7 +210,7 @@ body.custom-cursor .cursor-ring {
   color: rgba(255, 255, 255, 0.22);
 }
 
-/* === MAIN CONTAINER & PROFILE CARD === */
+/* === MAIN CONTAINER & 3D FROSTED PROFILE CARD === */
 .main-container {
   position: relative;
   z-index: 10;
@@ -224,7 +218,8 @@ body.custom-cursor .cursor-ring {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 28px 16px;
+  padding: 28px 16px 76px;
+  perspective: 1100px;
   opacity: 0;
   transform: translateY(10px);
   transition: opacity 0.65s ease 0.1s, transform 0.65s ease 0.1s;
@@ -239,16 +234,42 @@ body.custom-cursor .cursor-ring {
   position: relative;
   width: 100%;
   max-width: 430px;
+  overflow: hidden;
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: 16px;
   padding: 22px 24px 20px;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.65),
-    0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+    0 24px 60px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  transform-style: preserve-3d;
+  will-change: transform;
   transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.profile-card > *:not(.card-glare) {
+  position: relative;
+  z-index: 1;
+}
+
+.card-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.09),
+    transparent 70%
+  );
+  transition: opacity 0.3s ease;
+}
+
+.profile-card.tilting .card-glare {
+  opacity: 1;
 }
 
 .profile-card::before {
@@ -258,12 +279,13 @@ body.custom-cursor .cursor-ring {
   left: 24px;
   right: 24px;
   height: 2px;
+  z-index: 2;
   background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  opacity: 0.75;
+  opacity: 0.78;
   transition: background 0.4s ease;
 }
 
-/* === TOP BAR === */
+/* === TOP BAR & VOLUME SLIDER === */
 .card-topbar {
   display: flex;
   align-items: center;
@@ -271,17 +293,34 @@ body.custom-cursor .cursor-ring {
   margin-bottom: 14px;
 }
 
+.audio-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  border-radius: 8px;
+  border: 1px solid var(--card-border);
+  background: var(--surface);
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.audio-control:hover,
+.audio-control:focus-within {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+
 .icon-btn {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  border: 1px solid var(--card-border);
-  background: var(--surface);
+  border: none;
+  background: transparent;
   color: var(--text-main);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+  flex-shrink: 0;
+  transition: color 0.25s ease;
 }
 
 .icon-btn svg {
@@ -289,10 +328,60 @@ body.custom-cursor .cursor-ring {
   height: 17px;
 }
 
-.icon-btn:hover {
-  border-color: var(--accent);
+.audio-control:hover .icon-btn {
   color: var(--accent);
-  background: var(--surface-hover);
+}
+
+.volume-wrap {
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  transition: width 0.28s ease, opacity 0.22s ease, padding-right 0.28s ease;
+}
+
+.audio-control:hover .volume-wrap,
+.audio-control:focus-within .volume-wrap {
+  width: 86px;
+  opacity: 1;
+  padding-right: 10px;
+}
+
+.volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  outline: none;
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--accent) var(--vol),
+    rgba(255, 255, 255, 0.18) var(--vol),
+    rgba(255, 255, 255, 0.18) 100%
+  );
+}
+
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+  border: 1.5px solid #09090d;
+}
+
+.volume-slider::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+  border: 1.5px solid #09090d;
 }
 
 .mode-toggle {
@@ -526,7 +615,7 @@ body.custom-cursor .cursor-ring {
   padding: 10px 13px;
   border-radius: 10px;
   border: 1px solid var(--card-border);
-  background: rgba(0, 0, 0, 0.32);
+  background: rgba(0, 0, 0, 0.22);
   margin-bottom: 14px;
 }
 
@@ -626,7 +715,82 @@ body.custom-cursor .cursor-ring {
   font-weight: 700;
 }
 
-@media (max-width: 480px) {
+/* === BOTTOM MINIMAL FX CONTROL DOCK === */
+.fx-dock {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(10, 10, 14, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.25s ease;
+}
+
+.fx-dock.visible {
+  opacity: 0.52;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.fx-dock.visible:hover {
+  opacity: 1;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.fx-pill {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(243, 244, 246, 0.45);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 5px 9px;
+  border-radius: 7px;
+  white-space: nowrap;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fx-pill:hover {
+  color: var(--text-main);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.fx-pill.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.fx-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 0 2px;
+}
+
+.fx-master {
+  color: rgba(243, 244, 246, 0.72);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.fx-master:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (max-width: 560px) {
   .profile-card {
     padding: 18px 16px 16px;
   }
@@ -634,19 +798,21 @@ body.custom-cursor .cursor-ring {
   .profile-name {
     font-size: 1.45rem;
   }
-}
 
-/* === FROSTED GLASS PROFILE CARD === */
-:root {
-  --card-bg: rgba(10, 10, 14, 0.45);
-  --card-border: rgba(255, 255, 255, 0.12);
-}
+  .volume-wrap {
+    width: 68px;
+    opacity: 1;
+    padding-right: 8px;
+  }
 
-.profile-card {
-  backdrop-filter: blur(14px) saturate(130%);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
-}
+  .fx-dock {
+    max-width: calc(100vw - 24px);
+    flex-wrap: wrap;
+    justify-content: center;
+    bottom: 10px;
+  }
 
-.music-bar {
-  background: rgba(0, 0, 0, 0.22);
+  .fx-divider {
+    display: none;
+  }
 }
