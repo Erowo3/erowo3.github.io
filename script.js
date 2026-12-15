@@ -5,12 +5,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const entryAuthor = document.getElementById("entryAuthor");
   const entryBtn = document.getElementById("entryBtn");
   const mainContainer = document.getElementById("mainContainer");
+  const profileCard = document.getElementById("profileCard");
+  const cardGlare = document.getElementById("cardGlare");
+  const fxDock = document.getElementById("fxDock");
+  const fxMasterBtn = document.getElementById("fxMasterBtn");
 
   const bgImage = document.getElementById("bgImage");
   const bgVideo = document.getElementById("bgVideo");
   const bgAudio = document.getElementById("bgAudio");
 
   const muteBtn = document.getElementById("muteBtn");
+  const volumeSlider = document.getElementById("volumeSlider");
   const iconSoundOn = document.getElementById("iconSoundOn");
   const iconSoundOff = document.getElementById("iconSoundOff");
 
@@ -40,7 +45,17 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentModeKey = CONFIG.modes[CONFIG.defaultMode] ? CONFIG.defaultMode : modeKeys[0];
   let hasEntered = false;
   let isMuted = false;
+  let currentVolume = 0.45;
+  let lastVolume = 0.45;
   let currentAccent = "#fcee0a";
+
+  // === FX STATE ===
+  const fxState = {
+    sandevistan: true,
+    ripple: true,
+    tilt: true,
+    cursor: true
+  };
 
   // === SOCIAL ICONS ===
   const SOCIAL_ICONS = {
@@ -145,18 +160,26 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function syncVolumeUI() {
+    const shownVol = isMuted ? 0 : currentVolume;
+    volumeSlider.value = String(shownVol);
+    root.style.setProperty("--vol", `${Math.round(shownVol * 100)}%`);
+  }
+
   function updateAudioVisuals() {
-    const playing = hasEntered && !isMuted && !bgAudio.paused;
+    const effectiveMuted = isMuted || currentVolume === 0;
+    const playing = hasEntered && !effectiveMuted && !bgAudio.paused;
     eqBars.classList.toggle("paused", !playing);
-    iconSoundOn.classList.toggle("hidden", isMuted);
-    iconSoundOff.classList.toggle("hidden", !isMuted);
+    iconSoundOn.classList.toggle("hidden", effectiveMuted);
+    iconSoundOff.classList.toggle("hidden", !effectiveMuted);
+    syncVolumeUI();
   }
 
   function playTrack(src) {
     if (!src) return;
     bgAudio.pause();
     bgAudio.src = src;
-    bgAudio.volume = 0.45;
+    bgAudio.volume = currentVolume;
     bgAudio.muted = isMuted;
     bgAudio.load();
 
@@ -171,7 +194,83 @@ document.addEventListener("DOMContentLoaded", () => {
   bgAudio.addEventListener("pause", updateAudioVisuals);
   bgAudio.addEventListener("error", () => eqBars.classList.add("paused"));
 
-  // === MODE SWITCHER ===
+  // === VOLUME SLIDER & MUTE ===
+  volumeSlider.addEventListener("input", (e) => {
+    const val = parseFloat(e.target.value);
+    currentVolume = val;
+    if (val > 0) {
+      lastVolume = val;
+      isMuted = false;
+    } else {
+      isMuted = true;
+    }
+    bgAudio.volume = currentVolume;
+    bgAudio.muted = isMuted;
+
+    if (!isMuted && hasEntered && bgAudio.paused && bgAudio.src) {
+      bgAudio.play().catch(() => {});
+    }
+    updateAudioVisuals();
+  });
+
+  muteBtn.addEventListener("click", () => {
+    if (isMuted || currentVolume === 0) {
+      isMuted = false;
+      currentVolume = lastVolume > 0 ? lastVolume : 0.45;
+    } else {
+      lastVolume = currentVolume;
+      isMuted = true;
+    }
+    bgAudio.volume = currentVolume;
+    bgAudio.muted = isMuted;
+
+    if (!isMuted && hasEntered && bgAudio.paused && bgAudio.src) {
+      bgAudio.play().catch(() => {});
+    }
+    updateAudioVisuals();
+  });
+
+  // === FX CANVAS STATE & HELPERS ===
+  const fxCanvas = document.getElementById("fxCanvas");
+  const fxCtx = fxCanvas.getContext("2d");
+  const ghosts = [];
+  const ripples = [];
+  let lastMouseX = null;
+  let lastMouseY = null;
+
+  // Exact 20x20 polygons matching the Native SVG cursors (hotspot 1,1)
+  const EDGERUNNERS_POLY = [
+    [1, 1], [15, 8.5], [9.2, 10.2], [12.2, 16.2], [10, 17.2], [7, 11.2], [3.5, 15]
+  ];
+  const CYBERPUNK_POLY = [
+    [1, 1], [16, 7.5], [9.5, 9.5], [7.5, 16]
+  ];
+
+  // Edgerunners: Neon Yellow -> Green -> Cyan -> Indigo
+  // Cyberpunk 2077: Strictly Red -> Orange -> Dark Crimson -> Black
+  const SANDEVISTAN_PALETTES = {
+    edgerunners: [
+      [252, 238, 10],
+      [57, 255, 136],
+      [0, 240, 255],
+      [124, 58, 237]
+    ],
+    cyberpunk2077: [
+      [255, 36, 66],
+      [255, 106, 0],
+      [165, 16, 30],
+      [22, 8, 10]
+    ]
+  };
+
+  function clearFxTrail() {
+    ghosts.length = 0;
+    ripples.length = 0;
+    lastMouseX = null;
+    lastMouseY = null;
+  }
+
+  // === MODE SWITCHER (INSTANTLY RESETS PREVIOUS MODE FX) ===
   function applyMode(key, animateText = false) {
     const mode = CONFIG.modes[key];
     if (!mode) return;
@@ -180,6 +279,12 @@ document.addEventListener("DOMContentLoaded", () => {
     currentAccent = mode.accent;
     root.style.setProperty("--accent", mode.accent);
     root.style.setProperty("--accent-glow", mode.accentGlow);
+
+    document.body.classList.remove("mode-edgerunners", "mode-cyberpunk2077");
+    document.body.classList.add(`mode-${key}`);
+
+    // Prevent any previous mode colors from bleeding over
+    clearFxTrail();
 
     modeLabel.textContent = mode.label;
     trackTitle.textContent = mode.trackTitle;
@@ -207,29 +312,17 @@ document.addEventListener("DOMContentLoaded", () => {
     applyMode(nextKey, true);
   });
 
-  // === MUTE TOGGLE ===
-  muteBtn.addEventListener("click", () => {
-    isMuted = !isMuted;
-    bgAudio.muted = isMuted;
-    if (!isMuted && hasEntered && bgAudio.paused && bgAudio.src) {
-      bgAudio.play().catch(() => {});
-    }
-    updateAudioVisuals();
-  });
-
   // === ENTRY SCREEN (Click Anywhere or Enter/Space) ===
   function enterSite() {
     if (hasEntered) return;
     hasEntered = true;
     entryScreen.classList.add("dismissed");
     mainContainer.classList.add("visible");
+    fxDock.classList.add("visible");
 
     const mode = CONFIG.modes[currentModeKey];
     if (mode && mode.music) {
-      if (!bgAudio.src || !bgAudio.src.endsWith(mode.music)) {
-        bgAudio.src = mode.music;
-      }
-      bgAudio.volume = 0.45;
+      bgAudio.volume = currentVolume;
       bgAudio.muted = isMuted;
       bgAudio.play()
         .then(updateAudioVisuals)
@@ -265,50 +358,263 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // === CUSTOM CURSOR & PARALLAX (DESKTOP) ===
-  if (window.matchMedia("(pointer: fine)").matches) {
-    const dot = document.getElementById("cursorDot");
-    const ring = document.getElementById("cursorRing");
-    document.body.classList.add("custom-cursor");
+  // === PARALLAX + 3D CARD TILT (DESKTOP) ===
+  const isFinePointer = window.matchMedia("(pointer: fine)").matches;
+  let targetRx = 0;
+  let targetRy = 0;
+  let curRx = 0;
+  let curRy = 0;
 
-    let mx = window.innerWidth / 2;
-    let my = window.innerHeight / 2;
-    let rx = mx;
-    let ry = my;
+  function resetTilt() {
+    targetRx = 0;
+    targetRy = 0;
+    curRx = 0;
+    curRy = 0;
+    profileCard.classList.remove("tilting");
+    profileCard.style.transform = "rotateX(0deg) rotateY(0deg)";
+  }
 
+  if (isFinePointer) {
     window.addEventListener("mousemove", (e) => {
-      mx = e.clientX;
-      my = e.clientY;
-      dot.style.left = `${mx}px`;
-      dot.style.top = `${my}px`;
-
-      const px = ((mx / window.innerWidth) - 0.5) * -18;
-      const py = ((my / window.innerHeight) - 0.5) * -14;
+      const px = ((e.clientX / window.innerWidth) - 0.5) * -18;
+      const py = ((e.clientY / window.innerHeight) - 0.5) * -14;
       root.style.setProperty("--px", `${px.toFixed(1)}px`);
       root.style.setProperty("--py", `${py.toFixed(1)}px`);
     });
 
-    document.addEventListener("mouseover", (e) => {
-      if (e.target.closest("a, button")) {
-        ring.classList.add("hovering");
-      }
+    profileCard.addEventListener("mousemove", (e) => {
+      if (!fxState.tilt) return;
+      const rect = profileCard.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+
+      targetRy = (x - 0.5) * 10;
+      targetRx = (0.5 - y) * 10;
+
+      cardGlare.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
+      cardGlare.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
+      profileCard.classList.add("tilting");
     });
 
-    document.addEventListener("mouseout", (e) => {
-      if (e.target.closest("a, button")) {
-        ring.classList.remove("hovering");
-      }
+    profileCard.addEventListener("mouseleave", () => {
+      targetRx = 0;
+      targetRy = 0;
+      profileCard.classList.remove("tilting");
     });
 
-    function animateCursor() {
-      rx += (mx - rx) * 0.16;
-      ry += (my - ry) * 0.16;
-      ring.style.left = `${rx}px`;
-      ring.style.top = `${ry}px`;
-      requestAnimationFrame(animateCursor);
+    function animateTilt() {
+      if (fxState.tilt) {
+        curRx += (targetRx - curRx) * 0.12;
+        curRy += (targetRy - curRy) * 0.12;
+        if (Math.abs(curRx) > 0.01 || Math.abs(curRy) > 0.01) {
+          profileCard.style.transform = `rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg)`;
+        } else {
+          profileCard.style.transform = "rotateX(0deg) rotateY(0deg)";
+        }
+      }
+      requestAnimationFrame(animateTilt);
     }
-    animateCursor();
+    animateTilt();
   }
+
+  // === FX DOCK CONTROLS ===
+  const fxButtons = Array.from(fxDock.querySelectorAll(".fx-pill[data-fx]"));
+
+  function syncFxUI() {
+    fxButtons.forEach((btn) => {
+      const key = btn.dataset.fx;
+      btn.classList.toggle("active", Boolean(fxState[key]));
+    });
+
+    document.body.classList.toggle("fx-cursor-on", fxState.cursor);
+
+    if (!fxState.sandevistan) {
+      ghosts.length = 0;
+      lastMouseX = null;
+      lastMouseY = null;
+    }
+    if (!fxState.ripple) {
+      ripples.length = 0;
+    }
+    if (!fxState.tilt) {
+      resetTilt();
+    }
+
+    const anyOn = Object.values(fxState).some(Boolean);
+    fxMasterBtn.textContent = anyOn ? "TÜMÜ KAPAT" : "TÜMÜ AÇ";
+  }
+
+  fxButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.fx;
+      fxState[key] = !fxState[key];
+      syncFxUI();
+    });
+  });
+
+  fxMasterBtn.addEventListener("click", () => {
+    const anyOn = Object.values(fxState).some(Boolean);
+    const nextVal = !anyOn;
+    Object.keys(fxState).forEach((k) => {
+      fxState[k] = nextVal;
+    });
+    syncFxUI();
+  });
+
+  // === SANDEVISTAN (ONE-BY-ONE GHOSTING) & CLICK RIPPLE ===
+  function samplePalette(palette, t) {
+    const clamped = Math.max(0, Math.min(1, t));
+    const scaled = clamped * (palette.length - 1);
+    const i = Math.min(palette.length - 2, Math.floor(scaled));
+    const f = scaled - i;
+    const c1 = palette[i];
+    const c2 = palette[i + 1];
+    const r = Math.round(c1[0] + (c2[0] - c1[0]) * f);
+    const g = Math.round(c1[1] + (c2[1] - c1[1]) * f);
+    const b = Math.round(c1[2] + (c2[2] - c1[2]) * f);
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
+  function resizeFxCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fxCanvas.width = Math.floor(window.innerWidth * dpr);
+    fxCanvas.height = Math.floor(window.innerHeight * dpr);
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeFxCanvas();
+  window.addEventListener("resize", resizeFxCanvas);
+
+  if (isFinePointer) {
+    window.addEventListener("mousemove", (e) => {
+      if (!fxState.sandevistan) return;
+      const now = performance.now();
+
+      if (lastMouseX === null) {
+        lastMouseX = e.clientX;
+        lastMouseY = e.clientY;
+        return;
+      }
+
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      const dist = Math.hypot(dx, dy);
+
+      // Clean spacing so ghosts never pile up heavily
+      if (dist >= 22) {
+        const prev = ghosts[ghosts.length - 1];
+        const baseFadeStart = now + 90;
+        const staggeredStart = prev ? Math.max(baseFadeStart, prev.fadeStart + 115) : baseFadeStart;
+        const cappedStart = Math.min(staggeredStart, now + 660);
+
+        ghosts.push({
+          x: e.clientX,
+          y: e.clientY,
+          mode: currentModeKey,
+          fadeStart: cappedStart,
+          fadeDuration: 220
+        });
+
+        if (ghosts.length > 6) {
+          ghosts.shift();
+        }
+
+        lastMouseX = e.clientX;
+        lastMouseY = e.clientY;
+      }
+    });
+  }
+
+  window.addEventListener("pointerdown", (e) => {
+    if (!fxState.ripple) return;
+    ripples.push({
+      x: e.clientX,
+      y: e.clientY,
+      born: performance.now(),
+      life: 360,
+      color: currentAccent
+    });
+  });
+
+  function drawCursorPolygon(ctx, poly, x, y) {
+    ctx.save();
+    // Exact 20x20 cursor size, positioned 3px below cursor tip
+    ctx.translate(x - 1, y - 1 + 3);
+    ctx.beginPath();
+    ctx.moveTo(poly[0][0], poly[0][1]);
+    for (let i = 1; i < poly.length; i++) {
+      ctx.lineTo(poly[i][0], poly[i][1]);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function renderFx(now) {
+    fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    // Draw Sandevistan ghosts fading out one by one from the back
+    const total = ghosts.length;
+    for (let i = 0; i < ghosts.length; i++) {
+      const g = ghosts[i];
+      let fadeProgress = 0;
+      if (now >= g.fadeStart) {
+        fadeProgress = (now - g.fadeStart) / g.fadeDuration;
+        if (fadeProgress >= 1) {
+          ghosts.splice(i, 1);
+          i--;
+          continue;
+        }
+      }
+
+      const palette = SANDEVISTAN_PALETTES[g.mode] || SANDEVISTAN_PALETTES.edgerunners;
+      const poly = g.mode === "cyberpunk2077" ? CYBERPUNK_POLY : EDGERUNNERS_POLY;
+      const posT = total > 1 ? 1 - (i / (total - 1)) : 0;
+      const color = samplePalette(palette, posT);
+
+      const baseAlpha = 0.38 + (1 - posT) * 0.28;
+      const alpha = baseAlpha * Math.pow(1 - fadeProgress, 1.5);
+
+      fxCtx.save();
+      fxCtx.globalAlpha = alpha;
+      fxCtx.fillStyle = color;
+      fxCtx.strokeStyle = g.mode === "cyberpunk2077" ? "rgba(10, 4, 5, 0.7)" : color;
+      fxCtx.lineWidth = 0.85;
+      fxCtx.shadowColor = color;
+      fxCtx.shadowBlur = 7 * (1 - fadeProgress * 0.6);
+      drawCursorPolygon(fxCtx, poly, g.x, g.y);
+      fxCtx.restore();
+    }
+
+    // Draw Clean Single-Ring Click Ripples
+    for (let i = 0; i < ripples.length; i++) {
+      const r = ripples[i];
+      const progress = (now - r.born) / r.life;
+      if (progress >= 1) {
+        ripples.splice(i, 1);
+        i--;
+        continue;
+      }
+
+      const ease = 1 - Math.pow(1 - progress, 3);
+      const radius = 3 + ease * 28;
+      const alpha = (1 - progress) * 0.75;
+
+      fxCtx.save();
+      fxCtx.strokeStyle = r.color;
+      fxCtx.shadowColor = r.color;
+      fxCtx.shadowBlur = 8;
+      fxCtx.globalAlpha = alpha;
+      fxCtx.lineWidth = 1.4 * (1 - progress * 0.5);
+      fxCtx.beginPath();
+      fxCtx.arc(r.x, r.y, radius, 0, Math.PI * 2);
+      fxCtx.stroke();
+      fxCtx.restore();
+    }
+
+    requestAnimationFrame(renderFx);
+  }
+  requestAnimationFrame(renderFx);
 
   // === AMBIENT PARTICLES CANVAS ===
   const canvas = document.getElementById("ambientCanvas");
@@ -365,6 +671,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // === START ===
   eqBars.classList.add("paused");
+  syncVolumeUI();
+  syncFxUI();
   applyMode(currentModeKey, false);
   loadVisitorCounter();
 });
