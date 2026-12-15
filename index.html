@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arrow // Night City</title>
+  <title>Erowo // Night City</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -23,12 +23,29 @@
     <div class="bg-scanlines"></div>
   </div>
 
-  <!-- Click to View Entry Screen -->
+  <!-- Upgraded Cyberpunk Click to View Screen -->
   <div class="entry-screen" id="entryScreen">
-    <div class="entry-inner">
-      <p class="entry-quote" id="entryQuote"></p>
-      <span class="entry-author" id="entryAuthor"></span>
-      <button class="entry-btn" id="entryBtn" type="button">[ CLICK TO VIEW ]</button>
+    <div class="entry-grid"></div>
+    <div class="entry-glow"></div>
+
+    <div class="entry-hud">
+      <span class="hud-corner tl"></span>
+      <span class="hud-corner tr"></span>
+      <span class="hud-corner bl"></span>
+      <span class="hud-corner br"></span>
+
+      <div class="entry-status">
+        <span class="status-pill"><span class="status-dot"></span>NEURAL LINK // ONLINE</span>
+        <span class="status-code">NC-2077</span>
+      </div>
+
+      <div class="entry-inner">
+        <p class="entry-quote" id="entryQuote"></p>
+        <span class="entry-author" id="entryAuthor"></span>
+        <button class="entry-btn" id="entryBtn" type="button">[ CLICK TO VIEW ]</button>
+      </div>
+
+      <div class="entry-hint">CLICK ANYWHERE TO ENTER</div>
     </div>
   </div>
 
@@ -60,7 +77,7 @@
       <header class="profile-header">
         <div class="avatar-wrap">
           <img id="avatarImg" alt="Avatar" />
-          <div class="avatar-fallback" id="avatarFallback">A</div>
+          <div class="avatar-fallback" id="avatarFallback">E</div>
         </div>
         <h1 class="profile-name" id="profileName"></h1>
         <p class="profile-handle" id="profileHandle"></p>
