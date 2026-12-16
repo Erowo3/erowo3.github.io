@@ -2,12 +2,12 @@
   --accent: #fcee0a;
   --accent-glow: rgba(252, 238, 10, 0.35);
   --bg-dark: #070709;
-  --card-bg: rgba(10, 10, 14, 0.30);
-  --card-border: rgba(255, 255, 255, 0.12);
+  --card-bg: rgba(10, 10, 14, 0.28);
+  --card-border: rgba(255, 255, 255, 0.14);
   --surface: rgba(255, 255, 255, 0.04);
   --surface-hover: rgba(255, 255, 255, 0.08);
   --text-main: #f3f4f6;
-  --text-muted: rgba(243, 244, 246, 0.58);
+  --text-muted: rgba(243, 244, 246, 0.65);
   --px: 0px;
   --py: 0px;
   --vol: 45%;
@@ -101,7 +101,7 @@ body.fx-cursor-on.mode-cyberpunk2077 button * {
   opacity: 0;
   transform: translate3d(var(--px), var(--py), 0) scale(1.03);
   transition: opacity 0.7s ease, transform 0.25s ease-out;
-  filter: brightness(0.74) contrast(1.06) saturate(1.08);
+  filter: brightness(0.84) contrast(1.05) saturate(1.08);
 }
 
 .bg-media.active {
@@ -132,8 +132,8 @@ body.fx-cursor-on.mode-cyberpunk2077 button * {
   inset: 0;
   z-index: 2;
   background:
-    radial-gradient(circle at 50% 50%, rgba(5, 5, 8, 0.14) 0%, rgba(4, 4, 7, 0.8) 100%),
-    linear-gradient(180deg, rgba(5, 5, 8, 0.32) 0%, rgba(5, 5, 8, 0.62) 100%);
+    radial-gradient(circle at 50% 50%, rgba(5, 5, 8, 0.04) 0%, rgba(4, 4, 7, 0.56) 100%),
+    linear-gradient(180deg, rgba(5, 5, 8, 0.14) 0%, rgba(5, 5, 8, 0.38) 100%);
   pointer-events: none;
 }
 
@@ -142,7 +142,7 @@ body.fx-cursor-on.mode-cyberpunk2077 button * {
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  opacity: 0.14;
+  opacity: 0.12;
   background: repeating-linear-gradient(
     0deg,
     rgba(0, 0, 0, 0) 0px,
@@ -243,13 +243,11 @@ body.fx-cursor-on.mode-cyberpunk2077 button * {
   border: 1px solid var(--card-border);
   border-radius: 16px;
   padding: 22px 24px 20px;
-  backdrop-filter: blur(14px) saturate(130%);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  backdrop-filter: blur(10px) saturate(125%);
+  -webkit-backdrop-filter: blur(10px) saturate(125%);
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.62),
-    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
-  transform-style: preserve-3d;
-  will-change: transform;
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
   transition: border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
