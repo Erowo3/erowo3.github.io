@@ -39,7 +39,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const eqBars = document.getElementById("eqBars");
   const trackTitle = document.getElementById("trackTitle");
   const trackArtist = document.getElementById("trackArtist");
-  const visitorCount = document.getElementById("visitorCount");
 
   const modeKeys = Object.keys(CONFIG.modes);
   let currentModeKey = CONFIG.modes[CONFIG.defaultMode] ? CONFIG.defaultMode : modeKeys[0];
@@ -425,26 +424,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // === VISITOR COUNTER ===
-  async function loadVisitorCounter() {
-    const ns = encodeURIComponent(CONFIG.counterNamespace || "erowo3-github-io");
-    const key = encodeURIComponent(CONFIG.counterKey || "visits");
-    const localKey = `vc_${ns}_${key}`;
-
-    try {
-      const res = await fetch(`https://api.counterapi.dev/v1/${ns}/${key}/up`);
-      if (!res.ok) throw new Error("Counter API error");
-      const data = await res.json();
-      const count = typeof data.count === "number" ? data.count : 1;
-      localStorage.setItem(localKey, String(count));
-      visitorCount.textContent = count.toLocaleString("en-US");
-    } catch {
-      const saved = parseInt(localStorage.getItem(localKey) || "0", 10) + 1;
-      localStorage.setItem(localKey, String(saved));
-      visitorCount.textContent = saved.toLocaleString("en-US");
-    }
-  }
-
   // === PARALLAX + 3D CARD TILT (DESKTOP) ===
   const isFinePointer = window.matchMedia("(pointer: fine)").matches;
   let targetRx = 0;
@@ -458,7 +437,7 @@ document.addEventListener("DOMContentLoaded", () => {
     curRx = 0;
     curRy = 0;
     profileCard.classList.remove("tilting");
-    profileCard.style.transform = "rotateX(0deg) rotateY(0deg)";
+    profileCard.style.transform = "";
   }
 
   if (isFinePointer) {
@@ -495,8 +474,8 @@ document.addEventListener("DOMContentLoaded", () => {
         curRy += (targetRy - curRy) * 0.12;
         if (Math.abs(curRx) > 0.01 || Math.abs(curRy) > 0.01) {
           profileCard.style.transform = `rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg)`;
-        } else {
-          profileCard.style.transform = "rotateX(0deg) rotateY(0deg)";
+        } else if (profileCard.style.transform !== "") {
+          profileCard.style.transform = "";
         }
       }
       requestAnimationFrame(animateTilt);
@@ -757,5 +736,4 @@ document.addEventListener("DOMContentLoaded", () => {
   syncVolumeUI();
   syncFxUI();
   applyMode(currentModeKey, false);
-  loadVisitorCounter();
 });
